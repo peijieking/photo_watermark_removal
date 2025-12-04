@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>照片去水印工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>照片去水印工具</h1>
+        
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <p>拖拽图片到此处或点击选择</p>
+                <input type="file" id="fileInput" accept="image/*" hidden>
+            </div>
+        </div>
+        
+        <div class="main-content" id="mainContent" style="display: none;">
+            <div class="image-section">
+                <div class="image-container">
+                    <canvas id="originalCanvas" class="canvas"></canvas>
+                    <div class="selection-box" id="selectionBox"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="removeWatermarkBtn">去水印</button>
+                    <button class="btn btn-secondary" id="undoBtn">撤销</button>
+                    <button class="btn btn-secondary" id="resetBtn">重置</button>
+                    <button class="btn btn-success" id="downloadBtn">下载结果</button>
+                </div>
+                <div class="intensity-control">
+                    <label for="intensitySlider">处理强度:</label>
+                    <input type="range" id="intensitySlider" min="1" max="10" value="5">
+                    <span id="intensityValue">5</span>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h3>处理结果</h3>
+                <canvas id="resultCanvas" class="canvas"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
