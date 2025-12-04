@@ -1,0 +1,18 @@
+{
+  "name": "photo-watermark-removal",
+  "version": "1.0.0",
+  "description": "照片去水印工具前端界面",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server . -p 48549 -o",
+    "build": "if not exist build mkdir build && copy index.html build/",
+    "test": "npx playwright test"
+  },
+  "keywords": ["watermark", "removal", "photo", "image"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "@playwright/test": "^1.36.0"
+  }
+}

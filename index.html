@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>照片去水印工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #1a202c;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f7fafc;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .upload-area.drag-over {
+            border-color: #667eea;
+            background: #e6f2ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .image-container {
+            position: relative;
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        .watermark-selector {
+            position: absolute;
+            border: 2px solid #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            cursor: move;
+            border-radius: 4px;
+        }
+
+        .selector-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            cursor: nwse-resize;
+        }
+
+        .selector-handle.top-left {
+            top: -6px;
+            left: -6px;
+        }
+
+        .selector-handle.top-right {
+            top: -6px;
+            right: -6px;
+        }
+
+        .selector-handle.bottom-left {
+            bottom: -6px;
+            left: -6px;
+        }
+
+        .selector-handle.bottom-right {
+            bottom: -6px;
+            right: -6px;
+        }
+
+        .controls {
+            margin-top: 1.5rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #5a67d8;
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #5a67d8;
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        button {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.5);
+        }
+
+        .status-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-message.show {
+            display: flex;
+        }
+
+        .status-message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status-message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .status-message.info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+        }
+
+        .placeholder-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a0aec0;
+            font-size: 3rem;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-water"></i> 照片去水印工具</h1>
+            <p class="subtitle">智能去除图片水印，恢复清晰原图</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-upload"></i>
+                    上传图片
+                </h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">拖拽图片到此处，或点击选择</div>
+                    <div class="upload-hint">支持 JPG、PNG、WEBP 格式，最大 10MB</div>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <div class="image-container" id="originalImageContainer" style="display: none;">
+                    <img id="originalImage" alt="原始图片">
+                    <div class="watermark-selector" id="watermarkSelector" style="display: none;">
+                        <div class="selector-handle top-left"></div>
+                        <div class="selector-handle top-right"></div>
+                        <div class="selector-handle bottom-left"></div>
+                        <div class="selector-handle bottom-right"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label class="control-label">
+                            <span>处理强度</span>
+                            <span class="control-value" id="strengthValue">50%</span>
+                        </label>
+                        <input type="range" id="strengthSlider" min="10" max="100" value="50" step="5">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" id="markBtn" disabled>
+                            <i class="fas fa-marker"></i>
+                            标记水印区域
+                        </button>
+                        <button class="btn-primary" id="removeBtn" disabled>
+                            <i class="fas fa-magic"></i>
+                            开始去水印
+                        </button>
+                        <button class="btn-secondary" id="resetBtn" disabled>
+                            <i class="fas fa-redo"></i>
+                            重置
+                        </button>
+                        <button class="btn-secondary" id="undoBtn" disabled>
+                            <i class="fas fa-undo"></i>
+                            撤销
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-image"></i>
+                    处理结果
+                </h2>
+                
+                <div class="image-container" id="resultImageContainer" style="display: none;">
+                    <img id="resultImage" alt="处理结果">
+                </div>
+
+                <div class="placeholder-image" id="resultPlaceholder">
+                    <i class="fas fa-image"></i>
+                </div>
+
+                <div class="button-group" style="margin-top: 1.5rem;">
+                    <button class="btn-success" id="downloadBtn" disabled>
+                        <i class="fas fa-download"></i>
+                        下载图片
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class WatermarkRemover {
+            constructor() {
+                this.originalImage = null;
+                this.resultImage = null;
+                this.isSelecting = false;
+                this.isDragging = false;
+                this.isResizing = false;
+                this.currentHandle = null;
+                this.startX = 0;
+                this.startY = 0;
+                this.startRect = { x: 0, y: 0, width: 0, height: 0 };
+                this.undoStack = [];
+                this.strength = 50;
+                
+                this.initElements();
+                this.bindEvents();
+            }
+
+            initElements() {
+                this.uploadArea = document.getElementById('uploadArea');
+                this.fileInput = document.getElementById('fileInput');
+                this.originalImage = document.getElementById('originalImage');
+                this.originalContainer = document.getElementById('originalImageContainer');
+                this.resultImage = document.getElementById('resultImage');
+                this.resultContainer = document.getElementById('resultImageContainer');
+                this.resultPlaceholder = document.getElementById('resultPlaceholder');
+                this.selector = document.getElementById('watermarkSelector');
+                this.strengthSlider = document.getElementById('strengthSlider');
+                this.strengthValue = document.getElementById('strengthValue');
+                this.markBtn = document.getElementById('markBtn');
+                this.removeBtn = document.getElementById('removeBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.undoBtn = document.getElementById('undoBtn');
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.statusMessage = document.getElementById('statusMessage');
+                this.handles = document.querySelectorAll('.selector-handle');
+                this.isMarking = false;
+            }
+
+            bindEvents() {
+                this.uploadArea.addEventListener('click', () => this.fileInput.click());
+                this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+
+                this.uploadArea.addEventListener('dragover', (e) => this.handleDragOver(e));
+                this.uploadArea.addEventListener('dragleave', (e) => this.handleDragLeave(e));
+                this.uploadArea.addEventListener('drop', (e) => this.handleDrop(e));
+
+                this.originalImage.addEventListener('mousedown', (e) => this.startSelection(e));
+                this.originalImage.addEventListener('mousemove', (e) => this.updateSelection(e));
+                this.originalImage.addEventListener('mouseup', () => this.endSelection());
+                this.originalImage.addEventListener('mouseleave', () => this.endSelection());
+
+                this.selector.addEventListener('mousedown', (e) => this.startDragging(e));
+                document.addEventListener('mousemove', (e) => this.updateDragging(e));
+                document.addEventListener('mouseup', () => this.endDragging());
+
+                this.handles.forEach(handle => {
+                    handle.addEventListener('mousedown', (e) => this.startResizing(e, handle));
+                });
+
+                this.strengthSlider.addEventListener('input', (e) => this.updateStrength(e));
+                this.markBtn.addEventListener('click', () => this.toggleMarkingMode());
+                this.removeBtn.addEventListener('click', () => this.removeWatermark());
+                this.resetBtn.addEventListener('click', () => this.reset());
+                this.undoBtn.addEventListener('click', () => this.undo());
+                this.downloadBtn.addEventListener('click', () => this.downloadImage());
+            }
+
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    this.loadImage(file);
+                }
+            }
+
+            handleDragOver(event) {
+                event.preventDefault();
+                this.uploadArea.classList.add('drag-over');
+            }
+
+            handleDragLeave(event) {
+                event.preventDefault();
+                this.uploadArea.classList.remove('drag-over');
+            }
+
+            handleDrop(event) {
+                event.preventDefault();
+                this.uploadArea.classList.remove('drag-over');
+                const file = event.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    this.loadImage(file);
+                } else {
+                    this.showStatus('请上传有效的图片文件', 'error');
+                }
+            }
+
+            loadImage(file) {
+                if (!file.type.startsWith('image/')) {
+                    this.showStatus('请选择图片文件', 'error');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showStatus('图片大小不能超过 10MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.originalImage.src = e.target.result;
+                    this.originalContainer.style.display = 'block';
+                    this.uploadArea.style.display = 'none';
+                    this.markBtn.disabled = false;
+                    this.resetBtn.disabled = false;
+                    this.showStatus('图片上传成功，点击"标记水印区域"按钮开始标记', 'info');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            startSelection(event) {
+                if (!this.isMarking) return;
+                
+                const rect = this.originalImage.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                
+                this.isSelecting = true;
+                this.startX = x;
+                this.startY = y;
+                this.selector.style.left = x + 'px';
+                this.selector.style.top = y + 'px';
+                this.selector.style.width = '0px';
+                this.selector.style.height = '0px';
+                this.selector.style.display = 'block';
+            }
+
+            updateSelection(event) {
+                if (!this.isSelecting || !this.isMarking) return;
+
+                const rect = this.originalImage.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+
+                const left = Math.min(x, this.startX);
+                const top = Math.min(y, this.startY);
+                const width = Math.abs(x - this.startX);
+                const height = Math.abs(y - this.startY);
+
+                this.selector.style.left = left + 'px';
+                this.selector.style.top = top + 'px';
+                this.selector.style.width = width + 'px';
+                this.selector.style.height = height + 'px';
+
+                this.removeBtn.disabled = width < 10 || height < 10;
+            }
+
+            endSelection() {
+                this.isSelecting = false;
+                if (this.isMarking) {
+                    const rect = this.selector.getBoundingClientRect();
+                    if (rect.width > 10 && rect.height > 10) {
+                        this.showStatus('水印区域标记完成，点击"开始去水印"按钮进行处理', 'success');
+                    }
+                }
+            }
+
+            startDragging(event) {
+                event.stopPropagation();
+                if (!this.isMarking) return;
+                this.isDragging = true;
+                this.startX = event.clientX;
+                this.startY = event.clientY;
+                this.startRect = {
+                    x: parseFloat(this.selector.style.left),
+                    y: parseFloat(this.selector.style.top),
+                    width: parseFloat(this.selector.style.width),
+                    height: parseFloat(this.selector.style.height)
+                };
+            }
+
+            updateDragging(event) {
+                if (!this.isDragging) return;
+
+                const dx = event.clientX - this.startX;
+                const dy = event.clientY - this.startY;
+                
+                const newX = Math.max(0, this.startRect.x + dx);
+                const newY = Math.max(0, this.startRect.y + dy);
+                
+                this.selector.style.left = newX + 'px';
+                this.selector.style.top = newY + 'px';
+            }
+
+            endDragging() {
+                this.isDragging = false;
+            }
+
+            startResizing(event, handle) {
+                event.stopPropagation();
+                if (!this.isMarking) return;
+                this.isResizing = true;
+                this.currentHandle = handle.classList[1];
+                this.startX = event.clientX;
+                this.startY = event.clientY;
+                this.startRect = {
+                    x: parseFloat(this.selector.style.left),
+                    y: parseFloat(this.selector.style.top),
+                    width: parseFloat(this.selector.style.width),
+                    height: parseFloat(this.selector.style.height)
+                };
+            }
+
+            updateDragging(event) {
+                if (this.isDragging) {
+                    const dx = event.clientX - this.startX;
+                    const dy = event.clientY - this.startY;
+                    
+                    const newX = Math.max(0, this.startRect.x + dx);
+                    const newY = Math.max(0, this.startRect.y + dy);
+                    
+                    this.selector.style.left = newX + 'px';
+                    this.selector.style.top = newY + 'px';
+                } else if (this.isResizing && this.currentHandle) {
+                    const rect = this.originalImage.getBoundingClientRect();
+                    const x = event.clientX - rect.left;
+                    const y = event.clientY - rect.top;
+                    
+                    let newLeft = this.startRect.x;
+                    let newTop = this.startRect.y;
+                    let newWidth = this.startRect.width;
+                    let newHeight = this.startRect.height;
+
+                    switch(this.currentHandle) {
+                        case 'top-left':
+                            newLeft = Math.min(x, this.startRect.x + this.startRect.width - 10);
+                            newTop = Math.min(y, this.startRect.y + this.startRect.height - 10);
+                            newWidth = this.startRect.x + this.startRect.width - newLeft;
+                            newHeight = this.startRect.y + this.startRect.height - newTop;
+                            break;
+                        case 'top-right':
+                            newTop = Math.min(y, this.startRect.y + this.startRect.height - 10);
+                            newWidth = Math.max(10, x - this.startRect.x);
+                            newHeight = this.startRect.y + this.startRect.height - newTop;
+                            break;
+                        case 'bottom-left':
+                            newLeft = Math.min(x, this.startRect.x + this.startRect.width - 10);
+                            newWidth = this.startRect.x + this.startRect.width - newLeft;
+                            newHeight = Math.max(10, y - this.startRect.y);
+                            break;
+                        case 'bottom-right':
+                            newWidth = Math.max(10, x - this.startRect.x);
+                            newHeight = Math.max(10, y - this.startRect.y);
+                            break;
+                    }
+
+                    this.selector.style.left = newLeft + 'px';
+                    this.selector.style.top = newTop + 'px';
+                    this.selector.style.width = newWidth + 'px';
+                    this.selector.style.height = newHeight + 'px';
+                    
+                    this.removeBtn.disabled = newWidth < 10 || newHeight < 10;
+                }
+            }
+
+            endDragging() {
+                this.isDragging = false;
+                this.isResizing = false;
+                this.currentHandle = null;
+            }
+
+            updateStrength(event) {
+                this.strength = parseInt(event.target.value);
+                this.strengthValue.textContent = this.strength + '%';
+            }
+
+            async removeWatermark() {
+                if (!this.originalImage.src) {
+                    this.showStatus('请先上传图片', 'error');
+                    return;
+                }
+
+                const rect = this.selector.getBoundingClientRect();
+                const imgRect = this.originalImage.getBoundingClientRect();
+                
+                if (rect.width < 10 || rect.height < 10) {
+                    this.showStatus('请选择有效的水印区域', 'error');
+                    return;
+                }
+
+                this.removeBtn.disabled = true;
+                this.markBtn.disabled = true;
+                this.removeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 处理中...';
+                this.showStatus('正在智能去除水印，请稍候...', 'info');
+
+                await this.removeWatermarkAlgorithm();
+
+                this.removeBtn.disabled = false;
+                this.markBtn.disabled = false;
+                this.removeBtn.innerHTML = '<i class="fas fa-magic"></i> 开始去水印';
+                this.undoBtn.disabled = false;
+                this.downloadBtn.disabled = false;
+                this.showStatus('水印去除成功！', 'success');
+            }
+
+            toggleMarkingMode() {
+                this.isMarking = !this.isMarking;
+                if (this.isMarking) {
+                    this.markBtn.classList.remove('btn-primary');
+                    this.markBtn.classList.add('btn-success');
+                    this.markBtn.innerHTML = '<i class="fas fa-check"></i> 标记模式已开启';
+                    this.originalImage.style.cursor = 'crosshair';
+                    this.showStatus('标记模式已开启，请在图片上拖拽选择水印区域', 'info');
+                } else {
+                    this.markBtn.classList.remove('btn-success');
+                    this.markBtn.classList.add('btn-primary');
+                    this.markBtn.innerHTML = '<i class="fas fa-marker"></i> 标记水印区域';
+                    this.originalImage.style.cursor = 'default';
+                    this.showStatus('标记模式已关闭', 'info');
+                }
+            }
+
+            async removeWatermarkAlgorithm() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        img.src = this.originalImage.src;
+                        
+                        img.onload = () => {
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            ctx.drawImage(img, 0, 0);
+
+                            const rect = this.selector.getBoundingClientRect();
+                            const imgRect = this.originalImage.getBoundingClientRect();
+                            
+                            const scaleX = img.width / imgRect.width;
+                            const scaleY = img.height / imgRect.height;
+                            
+                            const x = Math.max(0, (rect.left - imgRect.left) * scaleX);
+                            const y = Math.max(0, (rect.top - imgRect.top) * scaleY);
+                            const width = Math.min(img.width - x, rect.width * scaleX);
+                            const height = Math.min(img.height - y, rect.height * scaleY);
+
+                            // 使用增强的去水印算法：基于多层滤波和纹理合成
+                            const imageData = ctx.getImageData(x, y, width, height);
+                            const data = imageData.data;
+                            const outputData = new Uint8ClampedArray(data.length);
+                            
+                            // 复制原始数据
+                            for (let i = 0; i < data.length; i++) {
+                                outputData[i] = data[i];
+                            }
+                            
+                            // 第一步：使用中值滤波减少噪声和水印影响
+                            const medianFilterSize = 3;
+                            const halfMedian = Math.floor(medianFilterSize / 2);
+                            
+                            for (let y = halfMedian; y < height - halfMedian; y++) {
+                                for (let x = halfMedian; x < width - halfMedian; x++) {
+                                    const rValues = [];
+                                    const gValues = [];
+                                    const bValues = [];
+                                    
+                                    // 收集邻域像素值
+                                    for (let ky = -halfMedian; ky <= halfMedian; ky++) {
+                                        for (let kx = -halfMedian; kx <= halfMedian; kx++) {
+                                            const nx = x + kx;
+                                            const ny = y + ky;
+                                            const index = (ny * width + nx) * 4;
+                                            
+                                            rValues.push(data[index]);
+                                            gValues.push(data[index + 1]);
+                                            bValues.push(data[index + 2]);
+                                        }
+                                    }
+                                    
+                                    // 计算中值
+                                    rValues.sort((a, b) => a - b);
+                                    gValues.sort((a, b) => a - b);
+                                    bValues.sort((a, b) => a - b);
+                                    
+                                    const medianIndex = Math.floor(rValues.length / 2);
+                                    const currentIndex = (y * width + x) * 4;
+                                    
+                                    outputData[currentIndex] = rValues[medianIndex];
+                                    outputData[currentIndex + 1] = gValues[medianIndex];
+                                    outputData[currentIndex + 2] = bValues[medianIndex];
+                                }
+                            }
+                            
+                            // 第二步：使用双边滤波保留边缘
+                            const bilateralFilterSize = 5;
+                            const halfBilateral = Math.floor(bilateralFilterSize / 2);
+                            const sigmaColor = 50;
+                            const sigmaSpace = 50;
+                            
+                            const tempData = new Uint8ClampedArray(outputData.length);
+                            for (let i = 0; i < outputData.length; i++) {
+                                tempData[i] = outputData[i];
+                            }
+                            
+                            for (let y = halfBilateral; y < height - halfBilateral; y++) {
+                                for (let x = halfBilateral; x < width - halfBilateral; x++) {
+                                    let rSum = 0, gSum = 0, bSum = 0, weightSum = 0;
+                                    const currentIndex = (y * width + x) * 4;
+                                    const currentR = tempData[currentIndex];
+                                    const currentG = tempData[currentIndex + 1];
+                                    const currentB = tempData[currentIndex + 2];
+                                    
+                                    for (let ky = -halfBilateral; ky <= halfBilateral; ky++) {
+                                        for (let kx = -halfBilateral; kx <= halfBilateral; kx++) {
+                                            const nx = x + kx;
+                                            const ny = y + ky;
+                                            const neighborIndex = (ny * width + nx) * 4;
+                                            
+                                            const neighborR = tempData[neighborIndex];
+                                            const neighborG = tempData[neighborIndex + 1];
+                                            const neighborB = tempData[neighborIndex + 2];
+                                            
+                                            // 计算颜色相似度权重
+                                            const colorDiff = Math.sqrt(
+                                                Math.pow(currentR - neighborR, 2) +
+                                                Math.pow(currentG - neighborG, 2) +
+                                                Math.pow(currentB - neighborB, 2)
+                                            );
+                                            const colorWeight = Math.exp(-colorDiff * colorDiff / (2 * sigmaColor * sigmaColor));
+                                            
+                                            // 计算空间距离权重
+                                            const spaceDist = Math.sqrt(kx * kx + ky * ky);
+                                            const spaceWeight = Math.exp(-spaceDist * spaceDist / (2 * sigmaSpace * sigmaSpace));
+                                            
+                                            const totalWeight = colorWeight * spaceWeight;
+                                            
+                                            rSum += neighborR * totalWeight;
+                                            gSum += neighborG * totalWeight;
+                                            bSum += neighborB * totalWeight;
+                                            weightSum += totalWeight;
+                                        }
+                                    }
+                                    
+                                    if (weightSum > 0) {
+                                        outputData[currentIndex] = Math.round(rSum / weightSum);
+                                        outputData[currentIndex + 1] = Math.round(gSum / weightSum);
+                                        outputData[currentIndex + 2] = Math.round(bSum / weightSum);
+                                    }
+                                }
+                            }
+                            
+                            // 第三步：基于纹理合成的修复（简化版）
+                            const textureSize = 7;
+                            const halfTexture = Math.floor(textureSize / 2);
+                            
+                            for (let y = halfTexture; y < height - halfTexture; y++) {
+                                for (let x = halfTexture; x < width - halfTexture; x++) {
+                                    const currentIndex = (y * width + x) * 4;
+                                    let bestMatchScore = Infinity;
+                                    let bestMatchR = 0, bestMatchG = 0, bestMatchB = 0;
+                                    
+                                    // 在更大范围内寻找最佳匹配纹理
+                                    for (let searchY = halfTexture; searchY < height - halfTexture; searchY++) {
+                                        for (let searchX = halfTexture; searchX < width - halfTexture; searchX++) {
+                                            if (searchX === x && searchY === y) continue;
+                                            
+                                            let score = 0;
+                                            
+                                            // 比较纹理相似度
+                                            for (let ky = -halfTexture; ky <= halfTexture; ky++) {
+                                                for (let kx = -halfTexture; kx <= halfTexture; kx++) {
+                                                    const nx1 = x + kx;
+                                                    const ny1 = y + ky;
+                                                    const nx2 = searchX + kx;
+                                                    const ny2 = searchY + ky;
+                                                    
+                                                    if (nx1 >= 0 && nx1 < width && ny1 >= 0 && ny1 < height &&
+                                                        nx2 >= 0 && nx2 < width && ny2 >= 0 && ny2 < height) {
+                                                        const index1 = (ny1 * width + nx1) * 4;
+                                                        const index2 = (ny2 * width + nx2) * 4;
+                                                        
+                                                        score += Math.abs(outputData[index1] - outputData[index2]) +
+                                                                 Math.abs(outputData[index1 + 1] - outputData[index2 + 1]) +
+                                                                 Math.abs(outputData[index1 + 2] - outputData[index2 + 2]);
+                                                    }
+                                                }
+                                            }
+                                            
+                                            if (score < bestMatchScore) {
+                                                bestMatchScore = score;
+                                                const matchIndex = (searchY * width + searchX) * 4;
+                                                bestMatchR = outputData[matchIndex];
+                                                bestMatchG = outputData[matchIndex + 1];
+                                                bestMatchB = outputData[matchIndex + 2];
+                                            }
+                                        }
+                                    }
+                                    
+                                    // 应用最佳匹配纹理（仅对水印区域中心部分）
+                                    const distanceFromEdge = Math.min(
+                                        x, width - 1 - x, y, height - 1 - y
+                                    );
+                                    const textureWeight = Math.max(0, Math.min(1, (distanceFromEdge - halfTexture) / 10));
+                                    
+                                    if (textureWeight > 0) {
+                                        outputData[currentIndex] = Math.round(
+                                            outputData[currentIndex] * (1 - textureWeight) + bestMatchR * textureWeight
+                                        );
+                                        outputData[currentIndex + 1] = Math.round(
+                                            outputData[currentIndex + 1] * (1 - textureWeight) + bestMatchG * textureWeight
+                                        );
+                                        outputData[currentIndex + 2] = Math.round(
+                                            outputData[currentIndex + 2] * (1 - textureWeight) + bestMatchB * textureWeight
+                                        );
+                                    }
+                                }
+                            }
+                            
+                            // 第四步：应用锐化增强细节
+                            const sharpenKernel = [
+                                [0, -1, 0],
+                                [-1, 5, -1],
+                                [0, -1, 0]
+                            ];
+                            
+                            const sharpenData = new Uint8ClampedArray(outputData.length);
+                            for (let i = 0; i < outputData.length; i++) {
+                                sharpenData[i] = outputData[i];
+                            }
+                            
+                            for (let y = 1; y < height - 1; y++) {
+                                for (let x = 1; x < width - 1; x++) {
+                                    let rSum = 0, gSum = 0, bSum = 0;
+                                    
+                                    for (let ky = -1; ky <= 1; ky++) {
+                                        for (let kx = -1; kx <= 1; kx++) {
+                                            const nx = x + kx;
+                                            const ny = y + ky;
+                                            const kernelValue = sharpenKernel[ky + 1][kx + 1];
+                                            const index = (ny * width + nx) * 4;
+                                            
+                                            rSum += sharpenData[index] * kernelValue;
+                                            gSum += sharpenData[index + 1] * kernelValue;
+                                            bSum += sharpenData[index + 2] * kernelValue;
+                                        }
+                                    }
+                                    
+                                    const currentIndex = (y * width + x) * 4;
+                                    outputData[currentIndex] = Math.max(0, Math.min(255, rSum));
+                                    outputData[currentIndex + 1] = Math.max(0, Math.min(255, gSum));
+                                    outputData[currentIndex + 2] = Math.max(0, Math.min(255, bSum));
+                                }
+                            }
+
+                            ctx.putImageData(new ImageData(outputData, width, height), x, y);
+
+                            this.undoStack.push(this.resultImage.src || null);
+                            this.resultImage.src = canvas.toDataURL('image/png');
+                            this.resultPlaceholder.style.display = 'none';
+                            this.resultContainer.style.display = 'block';
+                            
+                            resolve();
+                        };
+                    }, 3000);
+                });
+            }
+
+            undo() {
+                if (this.undoStack.length === 0) {
+                    this.showStatus('没有可撤销的操作', 'info');
+                    return;
+                }
+
+                const lastResult = this.undoStack.pop();
+                if (lastResult) {
+                    this.resultImage.src = lastResult;
+                } else {
+                    this.resultContainer.style.display = 'none';
+                    this.resultPlaceholder.style.display = 'block';
+                    this.downloadBtn.disabled = true;
+                }
+                
+                if (this.undoStack.length === 0) {
+                    this.undoBtn.disabled = true;
+                }
+                
+                this.showStatus('已撤销上一步操作', 'success');
+            }
+
+            reset() {
+                this.originalImage.src = '';
+                this.originalContainer.style.display = 'none';
+                this.uploadArea.style.display = 'block';
+                this.selector.style.display = 'none';
+                this.resultContainer.style.display = 'none';
+                this.resultPlaceholder.style.display = 'block';
+                this.markBtn.disabled = true;
+                this.removeBtn.disabled = true;
+                this.resetBtn.disabled = true;
+                this.undoBtn.disabled = true;
+                this.downloadBtn.disabled = true;
+                this.undoStack = [];
+                this.strengthSlider.value = 50;
+                this.strengthValue.textContent = '50%';
+                this.statusMessage.classList.remove('show');
+                this.fileInput.value = '';
+                this.isMarking = false;
+                this.markBtn.classList.remove('btn-success');
+                this.markBtn.classList.add('btn-primary');
+                this.markBtn.innerHTML = '<i class="fas fa-marker"></i> 标记水印区域';
+                this.originalImage.style.cursor = 'default';
+            }
+
+            downloadImage() {
+                if (!this.resultImage.src) {
+                    this.showStatus('没有可下载的图片', 'error');
+                    return;
+                }
+
+                const link = document.createElement('a');
+                link.href = this.resultImage.src;
+                link.download = 'watermark_removed_' + Date.now() + '.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                this.showStatus('图片下载成功！', 'success');
+            }
+
+            showStatus(message, type) {
+                this.statusMessage.textContent = message;
+                this.statusMessage.className = 'status-message ' + type + ' show';
+                
+                setTimeout(() => {
+                    this.statusMessage.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new WatermarkRemover();
+        });
+    </script>
+</body>
+</html>
